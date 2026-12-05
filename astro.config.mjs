@@ -31,9 +31,6 @@ export default defineConfig({
                     attrs: { name: 'robots', content: 'noindex, nofollow' },
                 },
             ],
-            components: {
-                Footer: './src/components/GiscusComments.astro',
-            },
         }),
     ],
 

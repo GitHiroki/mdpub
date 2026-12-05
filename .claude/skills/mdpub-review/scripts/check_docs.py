@@ -14,6 +14,13 @@ src/content/docs/ 配下の Markdown を機械的にチェックする。
   [error]   地の文にダッシュ（— U+2014、― U+2015）がある
   [error]   太字（**）が CommonMark の規則で閉じない、または開かない
   [warning] 地の文に中黒（・）がある（固有名詞の内部なら許容されるため warning）
+  [warning] 本文が BODY_CHAR_LIMIT 字を超える（frontmatter、コードブロック、空白を除いて数える）
+  [warning] 見出し（##）が H2_LIMIT 個を超える
+  [warning] 一つの見出しの下に太字が 2 つ以上ある
+  [info]    本文の字数と見出し（##）の数（ファイルごとに常に出す）
+
+長さと太字の目安は mdpub-style（.claude/skills/mdpub-style/SKILL.md）が原本。
+目安を決める前に書かれた既存記事もあるため、error にはしない。
 
 error が 1 件でもあれば終了コード 1 を返す。
 """
@@ -31,6 +38,10 @@ from typing import List, Optional, Tuple
 DOC_PATH = "src/content/docs/"
 ALLOWED_BADGES = {"新規", "更新", "info"}
 DASHES = {"—": "em ダッシュ（—）", "―": "horizontal bar（―）"}
+# mdpub-style の「長さと論点の数」と合わせる
+BODY_CHAR_LIMIT = 2000
+H2_LIMIT = 5
+BOLD_RE = re.compile(r"(?<!\*)\*\*(?!\*)")
 
 Finding = Tuple[str, str, int, str]  # (level, path, line, message)
 
@@ -180,11 +191,49 @@ def check_body(path: str, lines: List[str], body_start: int) -> List[Finding]:
     return findings
 
 
+def check_length(path: str, lines: List[str], body_start: int) -> List[Finding]:
+    """本文の字数、## 見出しの数、見出しごとの太字の数を数える。"""
+    findings: List[Finding] = []
+    in_code = False
+    chars = 0
+    h2 = 0
+    section_line = body_start + 1  # 見出しの前の冒頭部分も一つの区切りとして扱う
+    section_bold = 0
+
+    def flush() -> None:
+        if section_bold >= 2:
+            findings.append(("warning", path, section_line, f"この見出しの下に太字が {section_bold} 箇所あります（目安は 1 箇所まで）"))
+
+    for i in range(body_start, len(lines)):
+        raw = lines[i]
+        if raw.lstrip().startswith(("```", "~~~")):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        if re.match(r"#{1,6}\s", raw):
+            flush()
+            section_line, section_bold = i + 1, 0
+            if raw.startswith("## "):
+                h2 += 1
+        else:
+            section_bold += len(BOLD_RE.findall(mask_code_and_urls(raw))) // 2
+        chars += len(re.sub(r"\s", "", raw))
+    flush()
+
+    findings.append(("info", path, 1, f"本文 {chars} 字 / 見出し（##） {h2} 個"))
+    if chars > BODY_CHAR_LIMIT:
+        findings.append(("warning", path, 1, f"本文が {chars} 字で、上限 {BODY_CHAR_LIMIT} 字を超えています"))
+    if h2 > H2_LIMIT:
+        findings.append(("warning", path, 1, f"見出し（##）が {h2} 個で、上限 {H2_LIMIT} 個を超えています"))
+    return findings
+
+
 def check_file(path: str, repo_root: Path) -> List[Finding]:
     text = (repo_root / path).read_text(encoding="utf-8")
     lines = text.split("\n")
     fm, body_start = split_frontmatter(lines)
-    return check_frontmatter(path, fm) + check_body(path, lines, body_start)
+    return check_frontmatter(path, fm) + check_body(path, lines, body_start) + check_length(path, lines, body_start)
 
 
 def main() -> int:
@@ -210,7 +259,7 @@ def main() -> int:
     for level, path, lineno, message in findings:
         print(f"  [{level}] {path}:{lineno} {message}")
     errors = sum(1 for f in findings if f[0] == "error")
-    warnings = len(findings) - errors
+    warnings = sum(1 for f in findings if f[0] == "warning")
     print(f"\nerror: {errors} 件 / warning: {warnings} 件")
     return 1 if errors else 0
 

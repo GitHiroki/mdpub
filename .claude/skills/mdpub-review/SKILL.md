@@ -17,7 +17,7 @@ description: >
 
 | 層 | 担当 | 対象 |
 | --- | --- | --- |
-| 機械チェック | `scripts/check_docs.py` と CI（`Check docs`） | frontmatter、バッジの値、ダッシュ、太字の崩れ、ビルド |
+| 機械チェック | `scripts/check_docs.py` と CI（`Check docs`） | frontmatter、バッジの値、ダッシュ、太字の崩れ、本文の字数、見出しの数、見出しごとの太字の数、ビルド |
 | 意味のレビュー | レビュー用サブエージェント | 論旨、不確実性、追加された内容、意味の取り違え |
 | 基準 | 人間（`criteria.md`） | 何をブロッカーとするか、運用モード |
 
@@ -31,6 +31,7 @@ python3 .claude/skills/mdpub-review/scripts/check_docs.py
 
 error があれば、レビューに進まずに直して push し直す。
 warning（中黒など）は、固有名詞の内部かどうかを書き手が確認する。
+字数、見出しの数、太字の数の warning は、Step 2 のレビュアーが criteria.md の「軽微」として扱う。
 
 ### Step 2: レビュー用サブエージェントを起動する
 

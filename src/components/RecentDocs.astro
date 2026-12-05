@@ -19,7 +19,7 @@ const badged = articles
 	.sort((a, b) => NEW_BADGES.indexOf(a.badge!) - NEW_BADGES.indexOf(b.badge!));
 const rest = articles.filter(({ badge }) => badge === undefined);
 const recent = [...badged, ...rest].slice(0, Math.max(CARD_COUNT, badged.length));
-
+---
 
 {
 	recent.length === 0 ? (

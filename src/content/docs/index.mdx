@@ -1,6 +1,7 @@
 ---
 title: mdpub
 description: 壁打ちしながら学んだことを積んでいく個人Wiki。
+template: splash
 tableOfContents: false
 head:
   # ページタイトルがサイトタイトルと同じで「mdpub | mdpub」になるのを防ぐ
@@ -9,13 +10,12 @@ head:
 ---
 
 import RecentDocs from '../../components/RecentDocs.astro';
-import icon from '../../assets/mdpub-icon.svg';
+import AllDocs from '../../components/AllDocs.astro';
 
-<div class="mdpub-intro">
-	<img src={icon.src} width="48" height="48" alt="" />
-	<p>壁打ちしながら学んだことを、メモにして積んでいく場所。</p>
-</div>
-
-## 新着メモ
+## 新着
 
 <RecentDocs />
+
+## すべてのメモ
+
+<AllDocs />

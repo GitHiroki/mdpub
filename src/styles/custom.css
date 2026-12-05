@@ -1,30 +1,129 @@
-/* アクセントカラー: アイコン（#0f8f83）に合わせたティール。既定はダーク、下はライト */
+/*
+ * 読み物寄りのデザイン（イシュー #47）
+ * 生成りの紙っぽい背景に、アイコン（#0f8f83）に合わせたティールのアクセント。
+ * 既定はダーク、下の data-theme='light' がライト。
+ */
+
 :root {
-    --sl-color-accent-low: hsl(174, 60%, 15%);
-    --sl-color-accent: hsl(174, 72%, 40%);
-    --sl-color-accent-high: hsl(172, 70%, 80%);
+    --sl-font: 'Noto Sans JP', sans-serif;
+    --mdpub-font-serif: 'Noto Serif JP', serif;
+
+    --sl-content-width: 42rem;
+
+    --sl-text-h1: 2rem;
+    --sl-text-h2: 1.5rem;
+    --sl-text-h3: 1.25rem;
+    --sl-text-h4: 1.125rem;
+    --sl-line-height-headings: 1.5;
+
+    /* 色（ダーク） */
+    --sl-color-white: #f4f0e7;
+    --sl-color-gray-1: #ece8df;
+    --sl-color-gray-2: #e0dbd0;
+    --sl-color-gray-3: #a39d90;
+    --sl-color-gray-4: #6f6a60;
+    --sl-color-gray-5: #33302a;
+    --sl-color-gray-6: #25231f;
+    --sl-color-black: #1a1916;
+
+    --sl-color-accent-low: #173d38;
+    --sl-color-accent: #2fa597;
+    --sl-color-accent-high: #8be6db;
+    --sl-color-text-accent: #5fd4c6;
+
+    --sl-color-bg-nav: var(--sl-color-black);
+    --sl-color-bg-sidebar: var(--sl-color-black);
+    --sl-color-bg-inline-code: var(--sl-color-gray-6);
+    --sl-color-hairline: var(--sl-color-gray-5);
+    --sl-color-hairline-light: var(--sl-color-gray-5);
+
+    --mdpub-color-card: #22201c;
+    --mdpub-color-active: #2c2a25;
+    --mdpub-color-link-hover: #8be6db;
 }
 
 :root[data-theme='light'] {
-    --sl-color-accent-low: hsl(172, 60%, 88%);
-    --sl-color-accent: hsl(174, 85%, 30%);
-    --sl-color-accent-high: hsl(176, 80%, 20%);
+    /* 色（ライト） */
+    --sl-color-white: #1c1a17;
+    --sl-color-gray-1: #23211d;
+    --sl-color-gray-2: #2e2b26;
+    --sl-color-gray-3: #6b665c;
+    --sl-color-gray-4: #8f897d;
+    --sl-color-gray-5: #e7e2d8;
+    --sl-color-gray-6: #f1ede4;
+    --sl-color-gray-7: #f6f3ee;
+    --sl-color-black: #faf8f4;
+
+    --sl-color-accent-low: #dff2ee;
+    --sl-color-accent: #0f7066;
+    --sl-color-accent-high: #0a5c54;
+    --sl-color-text-accent: #0f7066;
+
+    --sl-color-bg-nav: var(--sl-color-black);
+    --sl-color-bg-sidebar: var(--sl-color-black);
+    --sl-color-bg-inline-code: var(--sl-color-gray-6);
+    --sl-color-hairline: var(--sl-color-gray-5);
+    --sl-color-hairline-light: var(--sl-color-gray-5);
+
+    --mdpub-color-card: #ffffff;
+    --mdpub-color-active: #ece7dd;
+    --mdpub-color-link-hover: #0a4f48;
 }
 
-/* トップページのアイコン＋一行説明 */
-.mdpub-intro {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+/* タイトルと本文のあいだの区切り線は出さない */
+.content-panel + .content-panel {
+    border-top: none;
 }
 
-.mdpub-intro img {
-    flex: none;
-    width: 48px;
-    height: 48px;
+/* ---------- 本文 ---------- */
+
+.sl-markdown-content {
+    font-size: 1.0625rem;
+    line-height: 2;
+    letter-spacing: 0.02em;
 }
 
-.mdpub-intro p {
-    margin: 0;
-    color: var(--sl-color-gray-2);
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+    font-family: var(--mdpub-font-serif);
+    font-weight: 700;
+}
+
+/* h2 の上に細い区切り線を引いて、章の切れ目を見せる */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+    margin-top: 2.25rem;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+    color: var(--sl-color-text-accent);
+    text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+    color: var(--mdpub-color-link-hover);
+}
+
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+    border-inline-start-color: var(--sl-color-text-accent);
+    color: var(--sl-color-gray-3);
+}
+
+/* 表やコードまで行間 2.0 にすると間延びするので戻す */
+.sl-markdown-content :is(table, pre, .expressive-code) {
+    line-height: 1.75;
+    letter-spacing: normal;
+}
+
+/* ---------- サイドバー ---------- */
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+    color: var(--sl-color-white);
+    background-color: var(--mdpub-color-active);
 }

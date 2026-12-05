@@ -1,38 +1,39 @@
 ---
-import { Badge } from '@astrojs/starlight/components';
 import { docHref, formatDate, getArticles, isoDate } from '../lib/docs';
 
 // mdpub-deploy が付け替える sidebar.badge を新着の判定に使う。
 // 配列の順がそのまま表示順になる。
 const NEW_BADGES = ['新規', '更新'];
+// トップに並べるカードの枚数。バッジ付きを先に出し、足りない分を新しい順で埋める
+const CARD_COUNT = 3;
 
-const recent = (await getArticles())
-	.map((entry) => {
-		const badge = entry.data.sidebar?.badge;
-		return {
-			entry,
-			text: typeof badge === 'string' ? badge : badge?.text,
-			variant: typeof badge === 'string' ? 'default' : (badge?.variant ?? 'default'),
-		};
-	})
-	.filter(({ text }) => text !== undefined && NEW_BADGES.includes(text))
+const articles = (await getArticles()).map((entry) => {
+	const badge = entry.data.sidebar?.badge;
+	const text = typeof badge === 'string' ? badge : badge?.text;
+	return { entry, badge: text !== undefined && NEW_BADGES.includes(text) ? text : undefined };
+});
+
+const badged = articles
+	.filter(({ badge }) => badge !== undefined)
 	// getArticles が日付順なので、同じバッジの中では新しい順のまま並ぶ
-	.sort((a, b) => NEW_BADGES.indexOf(a.text) - NEW_BADGES.indexOf(b.text));
+	.sort((a, b) => NEW_BADGES.indexOf(a.badge!) - NEW_BADGES.indexOf(b.badge!));
+const rest = articles.filter(({ badge }) => badge === undefined);
+const recent = [...badged, ...rest].slice(0, Math.max(CARD_COUNT, badged.length));
 ---
 
 {
 	recent.length === 0 ? (
-		<p>いまのところ新着はありません。下の一覧からどうぞ。</p>
+		<p>まだメモがありません。</p>
 	) : (
 		<ul class="recent-docs not-content">
-			{recent.map(({ entry, text, variant }) => (
+			{recent.map(({ entry, badge }) => (
 				<li>
 					<a class="recent-docs__card" href={docHref(entry)}>
 						<span class="recent-docs__meta">
+							{badge && <span class="recent-docs__badge">{badge}</span>}
 							{entry.data.timestamp && (
 								<time datetime={isoDate(entry.data.timestamp)}>{formatDate(entry.data.timestamp)}</time>
 							)}
-							<Badge text={text} variant={variant} size="small" />
 						</span>
 						<span class="recent-docs__title">{entry.data.title}</span>
 						{entry.data.description && <span class="recent-docs__description">{entry.data.description}</span>}
@@ -46,7 +47,7 @@ const recent = (await getArticles())
 <style>
 	.recent-docs {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
 		gap: 1rem;
 		list-style: none;
 		padding: 0;
@@ -79,6 +80,14 @@ const recent = (await getArticles())
 		font-size: var(--sl-text-xs);
 		color: var(--sl-color-gray-3);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.recent-docs__badge {
+		padding: 0.1rem 0.55rem;
+		border-radius: 999px;
+		background: var(--sl-color-accent-low);
+		color: var(--mdpub-color-badge-text);
+		font-weight: 700;
 	}
 
 	.recent-docs__title {

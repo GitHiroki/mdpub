@@ -4,7 +4,8 @@
 import { formatDate, isoDate } from '../lib/docs';
 
 const { entry } = Astro.locals.starlightRoute;
-const isHome = entry.id === 'index';
+// Starlight はトップページの id を空文字にしている
+const isHome = entry.id === '' || entry.id === 'index';
 const { title, timestamp, tags } = entry.data;
 const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
 ---
@@ -24,6 +25,11 @@ const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
 			{hasMeta && (
 				<p class="article-meta">
 					{timestamp && <time datetime={isoDate(timestamp)}>{formatDate(timestamp)}</time>}
+					{timestamp && (tags?.length ?? 0) > 0 && (
+						<span class="article-meta__sep" aria-hidden="true">
+							/
+						</span>
+					)}
 					{tags?.map((tag) => (
 						<span class="article-meta__tag">{tag}</span>
 					))}
@@ -46,7 +52,7 @@ const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
 	}
 
 	.article-title {
-		margin-top: 0.5rem;
+		margin-top: 0.75rem;
 		font-size: var(--sl-text-h1);
 	}
 
@@ -54,38 +60,35 @@ const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem 0.5rem;
+		gap: 0.25rem 0.75rem;
 		margin-top: 1rem;
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-3);
 	}
 
 	.article-meta time {
-		margin-inline-end: 0.5rem;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.article-meta__tag {
-		padding: 0.05rem 0.55rem;
-		border: 1px solid var(--sl-color-hairline-light);
-		border-radius: 999px;
-		font-size: var(--sl-text-xs);
-		line-height: 1.6;
+	.article-meta__sep {
+		color: var(--sl-color-gray-4);
 	}
 
 	.home-title {
-		padding-block: 2.5rem 0.5rem;
+		padding-block: 2rem 0;
 	}
 
 	.home-title__label {
-		font-size: var(--sl-text-sm);
-		font-weight: 600;
-		letter-spacing: 0.08em;
+		font-size: var(--sl-text-xs);
+		font-weight: 500;
+		letter-spacing: 0.12em;
 		color: var(--sl-color-text-accent);
 	}
 
 	.home-title__statement {
 		margin-top: 0.75rem;
-		font-size: clamp(1.625rem, 4vw, 2.25rem);
+		font-size: clamp(1.5625rem, 4vw, 2.5rem);
+		line-height: 1.55;
+		text-wrap: pretty;
 	}
 </style>

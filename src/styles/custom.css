@@ -9,6 +9,7 @@
     --mdpub-font-serif: 'Noto Serif JP', serif;
 
     --sl-content-width: 42rem;
+    --sl-sidebar-width: 16rem;
 
     --sl-text-h1: 2rem;
     --sl-text-h2: 1.5rem;
@@ -40,6 +41,8 @@
     --mdpub-color-card: #22201c;
     --mdpub-color-active: #2c2a25;
     --mdpub-color-link-hover: #8be6db;
+    --mdpub-color-lead: #25231f;
+    --mdpub-color-badge-text: #8be6db;
 }
 
 :root[data-theme='light'] {
@@ -68,11 +71,14 @@
     --mdpub-color-card: #ffffff;
     --mdpub-color-active: #ece7dd;
     --mdpub-color-link-hover: #0a4f48;
+    --mdpub-color-lead: #f1ede4;
+    --mdpub-color-badge-text: #0a5c54;
 }
 
-/* タイトルと本文のあいだの区切り線は出さない */
+/* タイトルと本文のあいだは区切り線を出さず、間隔も詰める */
 .content-panel + .content-panel {
     border-top: none;
+    padding-top: 0.25rem;
 }
 
 /* ---------- 本文 ---------- */
@@ -93,6 +99,42 @@
     margin-top: 3rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--sl-color-hairline-light);
+}
+
+/* 本文の最初の見出しは、タイトルのすぐ下なので区切り線を出さない */
+.sl-markdown-content > .sl-heading-wrapper:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+/* 「一言でいうと」は見出し＋段落を、淡い背景のリード枠にまとめる */
+.sl-markdown-content .sl-heading-wrapper.level-h2:has(> h2[id='一言でいうと']) {
+    margin-top: 0;
+    padding: 1.1rem 1.5rem 0;
+    border-top: none;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--mdpub-color-lead);
+    font-size: var(--sl-text-xs);
+}
+
+.sl-markdown-content h2[id='一言でいうと'] {
+    font-family: var(--sl-font);
+    font-size: var(--sl-text-xs);
+    letter-spacing: 0.08em;
+    color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content .sl-heading-wrapper:has(> h2[id='一言でいうと']) .sl-anchor-link {
+    display: none;
+}
+
+.sl-markdown-content .sl-heading-wrapper:has(> h2[id='一言でいうと']) + p {
+    margin-top: 0;
+    padding: 0.35rem 1.5rem 1.1rem;
+    border-radius: 0 0 0.75rem 0.75rem;
+    background: var(--mdpub-color-lead);
+    color: var(--sl-color-gray-1);
 }
 
 .sl-markdown-content .sl-heading-wrapper.level-h3 {
@@ -119,11 +161,48 @@
     letter-spacing: normal;
 }
 
+/* ---------- トップページ ---------- */
+
+/* 「新着」「すべてのメモ」は本文の見出しではなく、小さめのラベルにする */
+.sl-markdown-content h2.home-section {
+    margin-top: 3rem;
+    padding: 0;
+    border: none;
+    font-family: var(--sl-font);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-3);
+}
+
+.sl-markdown-content > h2.home-section:first-child {
+    margin-top: 1.5rem;
+}
+
 /* ---------- サイドバー ---------- */
+
+/* 記事名は細めの小さい文字にして、本文より目立たせない */
+.sidebar-content a.large {
+    font-weight: 400;
+    color: var(--sl-color-gray-3);
+}
+
+.sidebar-content a.large:hover,
+.sidebar-content a.large:focus {
+    color: var(--sl-color-white);
+}
+
+@media (min-width: 50rem) {
+    .sidebar-content a.large {
+        font-size: var(--sl-text-sm);
+        line-height: 1.6;
+    }
+}
 
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover,
 .sidebar-content a[aria-current='page']:focus {
     color: var(--sl-color-white);
+    font-weight: 500;
     background-color: var(--mdpub-color-active);
 }

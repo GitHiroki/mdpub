@@ -3,6 +3,9 @@ title: mdpub
 description: 壁打ちしながら学んだことを積んでいく個人Wiki。
 template: splash
 tableOfContents: false
+# トップには前後の記事へのリンクを出さない
+prev: false
+next: false
 head:
   # ページタイトルがサイトタイトルと同じで「mdpub | mdpub」になるのを防ぐ
   - tag: title
@@ -12,10 +15,10 @@ head:
 import RecentDocs from '../../components/RecentDocs.astro';
 import AllDocs from '../../components/AllDocs.astro';
 
-## 新着
+<h2 class="home-section">新着</h2>
 
 <RecentDocs />
 
-## すべてのメモ
+<h2 class="home-section">すべてのメモ</h2>
 
 <AllDocs />

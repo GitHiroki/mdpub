@@ -21,6 +21,11 @@ export default defineConfig({
         }),
         starlight({
             title: 'mdpub',
+            // 「目次」「検索」など Starlight の UI を日本語にする（URL は変わらない）
+            defaultLocale: 'root',
+            locales: {
+                root: { label: '日本語', lang: 'ja' },
+            },
             logo: { src: './src/assets/mdpub-icon.svg' },
             favicon: '/favicon.svg',
             customCss: ['./src/styles/custom.css'],

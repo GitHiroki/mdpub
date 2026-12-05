@@ -3,10 +3,6 @@ title: mdpubの公開フローをSkillsで組んだ話
 description: mdpubの推敲から公開、レビューまでをClaude CodeのSkillsで組んだ記録。スクリプトとモデルと人間の分担、作ってよかったこと、次にやりたいことを整理する
 tags: [Claude, Skills, AIエージェント, Astro, Starlight, mdpub]
 timestamp: 2026-11-02
-sidebar:
-  badge:
-    text: 更新
-    variant: note
 ---
 
 ## 一言でいうと

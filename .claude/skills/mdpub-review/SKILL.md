@@ -57,6 +57,7 @@ Agent ツールで新しいサブエージェントを起動する（`fork` は�
 
 - 基準: .claude/skills/mdpub-review/criteria.md
 - 文章規範: .claude/skills/japanese-tech-writing/SKILL.md
+- 記事の型と mdpub での上書き: .claude/skills/mdpub-style/SKILL.md（上書きした点は文章規範より優先する）
 - 元原稿: {元原稿のパス / base ブランチ上の版（git show origin/main:<path>）/ なし}
 - 成果物: {成果物のパス（複数可）}
 

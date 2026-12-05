@@ -1,0 +1,91 @@
+---
+// Starlight の PageTitle を差し替える。
+// トップページはラベル＋一言、記事ページはタイトルの上に日付とタグを出す。
+import { formatDate, isoDate } from '../lib/docs';
+
+const { entry } = Astro.locals.starlightRoute;
+const isHome = entry.id === 'index';
+const { title, timestamp, tags } = entry.data;
+const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
+---
+
+{
+	isHome ? (
+		<div class="home-title">
+			<p class="home-title__label">学習メモ置き場</p>
+			<h1 id="_top" class="home-title__statement">
+				壁打ちしながら学んだことを、
+				<br />
+				メモにして積んでいく場所。
+			</h1>
+		</div>
+	) : (
+		<>
+			{hasMeta && (
+				<p class="article-meta">
+					{timestamp && <time datetime={isoDate(timestamp)}>{formatDate(timestamp)}</time>}
+					{tags?.map((tag) => (
+						<span class="article-meta__tag">{tag}</span>
+					))}
+				</p>
+			)}
+			<h1 id="_top" class="article-title">
+				{title}
+			</h1>
+		</>
+	)
+}
+
+<style>
+	h1 {
+		font-family: var(--mdpub-font-serif);
+		color: var(--sl-color-white);
+		font-weight: 700;
+		line-height: 1.45;
+		letter-spacing: 0.01em;
+	}
+
+	.article-title {
+		margin-top: 0.5rem;
+		font-size: var(--sl-text-h1);
+	}
+
+	.article-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.5rem;
+		margin-top: 1rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+
+	.article-meta time {
+		margin-inline-end: 0.5rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.article-meta__tag {
+		padding: 0.05rem 0.55rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		border-radius: 999px;
+		font-size: var(--sl-text-xs);
+		line-height: 1.6;
+	}
+
+	.home-title {
+		padding-block: 2.5rem 0.5rem;
+	}
+
+	.home-title__label {
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--sl-color-text-accent);
+	}
+
+	.home-title__statement {
+		margin-top: 0.75rem;
+		font-size: clamp(1.625rem, 4vw, 2.25rem);
+	}
+</style>

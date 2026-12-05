@@ -1,0 +1,70 @@
+---
+import { docHref, formatDate, getArticles, isoDate } from '../lib/docs';
+
+const docs = await getArticles();
+---
+
+<ul class="all-docs not-content">
+	{
+		docs.map((entry) => (
+			<li class="all-docs__item">
+				{entry.data.timestamp ? (
+					<time class="all-docs__date" datetime={isoDate(entry.data.timestamp)}>
+						{formatDate(entry.data.timestamp)}
+					</time>
+				) : (
+					<span class="all-docs__date" aria-hidden="true" />
+				)}
+				<a class="all-docs__link" href={docHref(entry)}>
+					{entry.data.title}
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.all-docs {
+		list-style: none;
+		padding: 0;
+		margin-top: 1rem;
+	}
+
+	.all-docs__item {
+		display: grid;
+		grid-template-columns: 6.5rem 1fr;
+		gap: 0.25rem 1rem;
+		align-items: baseline;
+		padding-block: 0.8rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+
+	.all-docs__date {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.all-docs__link {
+		color: var(--sl-color-white);
+		text-decoration: none;
+		line-height: 1.7;
+	}
+
+	.all-docs__link:hover,
+	.all-docs__link:focus-visible {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	@media (max-width: 30rem) {
+		.all-docs__item {
+			grid-template-columns: 1fr;
+		}
+
+		.all-docs__date:empty {
+			display: none;
+		}
+	}
+</style>

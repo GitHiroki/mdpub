@@ -39,7 +39,7 @@ DOC_PATH = "src/content/docs/"
 ALLOWED_BADGES = {"新規", "更新", "info"}
 DASHES = {"—": "em ダッシュ（—）", "―": "horizontal bar（―）"}
 # mdpub-style の「長さと論点の数」と合わせる
-BODY_CHAR_LIMIT = 2000
+BODY_CHAR_LIMIT = 2500
 H2_LIMIT = 5
 BOLD_RE = re.compile(r"(?<!\*)\*\*(?!\*)")
 

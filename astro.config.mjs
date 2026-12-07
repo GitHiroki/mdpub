@@ -8,6 +8,9 @@ import remarkBreaks from 'remark-breaks';
 
 // https://astro.build/config
 export default defineConfig({
+    // 公開 URL。サイトマップや canonical の絶対 URL に使われる
+    site: 'https://mdpub.dassimen.dev',
+
     markdown: {
         // 段落内の改行をそのまま <br> として表示する
         remarkPlugins: [remarkBreaks],

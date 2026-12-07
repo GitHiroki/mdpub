@@ -34,7 +34,7 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          BASE_URL="https://mdpub-56e.pages.dev"
+          BASE_URL="https://mdpub.dassimen.dev"
           NEW_FILES=$(git diff --name-only --diff-filter=A HEAD^1...HEAD -- 'src/content/docs/' 2>/dev/null || true)
 
           # frontmatter から title を取り出す（前後のクォートは除去）

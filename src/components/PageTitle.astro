@@ -1,13 +1,17 @@
 ---
 // Starlight の PageTitle を差し替える。
 // トップページはラベル＋一言、記事ページはタイトルの上に日付とタグを出す。
-import { formatDate, isoDate } from '../lib/docs';
+import { getCollection, getEntry } from 'astro:content';
+import { docHref, formatDate, isoDate } from '../lib/docs';
 
 const { entry } = Astro.locals.starlightRoute;
 // Starlight はトップページの id を空文字にしている
 const isHome = entry.id === '' || entry.id === 'index';
 const { title, timestamp, tags } = entry.data;
 const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
+// 連載: frontmatter の continues で前の回を指す。この記事を指す記事が続きの回になる
+const prevDoc = !isHome && entry.data.continues ? await getEntry('docs', entry.data.continues) : undefined;
+const nextDocs = isHome ? [] : await getCollection('docs', (doc) => doc.data.continues === entry.id);
 ---
 
 {
@@ -38,6 +42,20 @@ const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
 			<h1 id="_top" class="article-title">
 				{title}
 			</h1>
+			{(prevDoc || nextDocs.length > 0) && (
+				<p class="article-series">
+					{prevDoc && (
+						<span>
+							前の回：<a href={docHref(prevDoc)}>{prevDoc.data.title}</a>
+						</span>
+					)}
+					{nextDocs.map((doc) => (
+						<span>
+							続き：<a href={docHref(doc)}>{doc.data.title}</a>
+						</span>
+					))}
+				</p>
+			)}
 		</>
 	)
 }
@@ -62,6 +80,15 @@ const hasMeta = timestamp !== undefined || (tags?.length ?? 0) > 0;
 		align-items: center;
 		gap: 0.25rem 0.75rem;
 		margin-top: 1rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+
+	.article-series {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		margin-top: 0.75rem;
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-3);
 	}

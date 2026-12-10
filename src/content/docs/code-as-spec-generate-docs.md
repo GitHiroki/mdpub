@@ -4,6 +4,10 @@ description: ruriさんのZenn記事「spec as code ではなく、code as spec�
 tags: [仕様書, AI, 設計, ドキュメント]
 timestamp: 2026-12-10
 weight: light
+sidebar:
+  badge:
+    text: 新規
+    variant: tip
 ---
 
 ## 一言でいうと

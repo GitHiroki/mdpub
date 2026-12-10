@@ -11,6 +11,8 @@ export const collections = {
 			extend: z.object({
 				timestamp: z.coerce.date().optional(),
 				tags: z.array(z.string()).optional(),
+				// 記事の重さ。長さの上限を切り替える（mdpub-style の「重さ」、書かなければ standard）
+				weight: z.enum(['light', 'standard']).optional(),
 			}),
 		}),
 	}),

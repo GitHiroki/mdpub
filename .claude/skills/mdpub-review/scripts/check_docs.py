@@ -11,11 +11,12 @@ src/content/docs/ 配下の Markdown を機械的にチェックする。
 チェック内容:
   [error]   frontmatter がない、または title / description がない
   [error]   sidebar.badge.text が 新規 / 更新 / info 以外
+  [error]   weight が light / standard 以外
   [error]   地の文にダッシュ（— U+2014、― U+2015）がある
   [error]   太字（**）が CommonMark の規則で閉じない、または開かない
   [warning] 地の文に中黒（・）がある（固有名詞の内部なら許容されるため warning）
-  [warning] 本文が BODY_CHAR_LIMIT 字を超える（frontmatter、コードブロック、空白を除いて数える）
-  [warning] 見出し（##）が H2_LIMIT 個を超える
+  [warning] 本文が重さ（frontmatter の weight）ごとの上限字数を超える（frontmatter、コードブロック、空白を除いて数える）
+  [warning] 見出し（##）が重さごとの上限個数を超える
   [warning] 一つの見出しの下に太字が 2 つ以上ある
   [info]    本文の字数と見出し（##）の数（ファイルごとに常に出す）
 
@@ -38,9 +39,12 @@ from typing import List, Optional, Tuple
 DOC_PATH = "src/content/docs/"
 ALLOWED_BADGES = {"新規", "更新", "info"}
 DASHES = {"—": "em ダッシュ（—）", "―": "horizontal bar（―）"}
-# mdpub-style の「長さと論点の数」と合わせる
-BODY_CHAR_LIMIT = 2500
-H2_LIMIT = 5
+# mdpub-style の「長さと論点の数」の「重さ」と合わせる。weight を書かない記事は standard
+DEFAULT_WEIGHT = "standard"
+LIMITS = {
+    "light": {"chars": 1200, "h2": 3},
+    "standard": {"chars": 2500, "h2": 5},
+}
 BOLD_RE = re.compile(r"(?<!\*)\*\*(?!\*)")
 
 Finding = Tuple[str, str, int, str]  # (level, path, line, message)
@@ -93,6 +97,14 @@ def badge_text(fm: List[str]) -> Optional[str]:
     return None
 
 
+def weight_of(fm: Optional[List[str]]) -> Optional[str]:
+    """frontmatter の weight を返す。書かれていなければ None。"""
+    for line in fm or []:
+        if line and not line[0].isspace() and line.split(":", 1)[0].strip() == "weight":
+            return line.split(":", 1)[1].split("#", 1)[0].strip().strip("'\"")
+    return None
+
+
 def check_frontmatter(path: str, fm: Optional[List[str]]) -> List[Finding]:
     if fm is None:
         return [("error", path, 1, "frontmatter がありません")]
@@ -104,6 +116,9 @@ def check_frontmatter(path: str, fm: Optional[List[str]]) -> List[Finding]:
     text = badge_text(fm)
     if text is not None and text not in ALLOWED_BADGES:
         findings.append(("error", path, 1, f"badge「{text}」は {sorted(ALLOWED_BADGES)} のいずれでもありません"))
+    weight = weight_of(fm)
+    if weight is not None and weight not in LIMITS:
+        findings.append(("error", path, 1, f"weight「{weight}」は {sorted(LIMITS)} のいずれでもありません"))
     return findings
 
 
@@ -191,9 +206,10 @@ def check_body(path: str, lines: List[str], body_start: int) -> List[Finding]:
     return findings
 
 
-def check_length(path: str, lines: List[str], body_start: int) -> List[Finding]:
-    """本文の字数、## 見出しの数、見出しごとの太字の数を数える。"""
+def check_length(path: str, lines: List[str], body_start: int, weight: str) -> List[Finding]:
+    """本文の字数、## 見出しの数、見出しごとの太字の数を数え、重さごとの上限と比べる。"""
     findings: List[Finding] = []
+    limits = LIMITS[weight]
     in_code = False
     chars = 0
     h2 = 0
@@ -221,11 +237,11 @@ def check_length(path: str, lines: List[str], body_start: int) -> List[Finding]:
         chars += len(re.sub(r"\s", "", raw))
     flush()
 
-    findings.append(("info", path, 1, f"本文 {chars} 字 / 見出し（##） {h2} 個"))
-    if chars > BODY_CHAR_LIMIT:
-        findings.append(("warning", path, 1, f"本文が {chars} 字で、上限 {BODY_CHAR_LIMIT} 字を超えています"))
-    if h2 > H2_LIMIT:
-        findings.append(("warning", path, 1, f"見出し（##）が {h2} 個で、上限 {H2_LIMIT} 個を超えています"))
+    findings.append(("info", path, 1, f"本文 {chars} 字 / 見出し（##） {h2} 個（重さ: {weight}）"))
+    if chars > limits["chars"]:
+        findings.append(("warning", path, 1, f"本文が {chars} 字で、{weight} の上限 {limits['chars']} 字を超えています"))
+    if h2 > limits["h2"]:
+        findings.append(("warning", path, 1, f"見出し（##）が {h2} 個で、{weight} の上限 {limits['h2']} 個を超えています"))
     return findings
 
 
@@ -233,7 +249,10 @@ def check_file(path: str, repo_root: Path) -> List[Finding]:
     text = (repo_root / path).read_text(encoding="utf-8")
     lines = text.split("\n")
     fm, body_start = split_frontmatter(lines)
-    return check_frontmatter(path, fm) + check_body(path, lines, body_start) + check_length(path, lines, body_start)
+    weight = weight_of(fm)
+    if weight not in LIMITS:
+        weight = DEFAULT_WEIGHT  # 不正な値は check_frontmatter が error にする
+    return check_frontmatter(path, fm) + check_body(path, lines, body_start) + check_length(path, lines, body_start, weight)
 
 
 def main() -> int:

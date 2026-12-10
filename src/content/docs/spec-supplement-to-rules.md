@@ -3,10 +3,6 @@ title: 仕様書の「補足」は、AI相手だと「ルール」になる
 description: 現場で実装者に向けて書いていた補足が、読み手がAIになるとルール化に変わる話。元ポストは @nuits_jp さんの「Markdownで仕様書書くのも卒業したほうが良さそう」。
 tags: [仕様書, AI, 設計, 構造化データ]
 timestamp: 2026-12-09
-sidebar:
-  badge:
-    text: 新規
-    variant: tip
 ---
 
 ## 一言でいうと

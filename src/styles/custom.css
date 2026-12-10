@@ -206,3 +206,12 @@
     font-weight: 500;
     background-color: var(--mdpub-color-active);
 }
+
+/* ---------- 前へ・次へ ---------- */
+
+/* Starlight 標準は記事名が 24px で本文より大きいので、本文に合わせて抑える（イシュー #64） */
+.pagination-links .link-title {
+    font-size: var(--sl-text-base);
+    font-weight: 500;
+    line-height: 1.6;
+}

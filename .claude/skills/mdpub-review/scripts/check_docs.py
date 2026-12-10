@@ -12,6 +12,7 @@ src/content/docs/ 配下の Markdown を機械的にチェックする。
   [error]   frontmatter がない、または title / description がない
   [error]   sidebar.badge.text が 新規 / 更新 / info 以外
   [error]   weight が light / standard 以外
+  [error]   continues（連載の前の回）の slug の記事がない
   [error]   地の文にダッシュ（— U+2014、― U+2015）がある
   [error]   太字（**）が CommonMark の規則で閉じない、または開かない
   [warning] 地の文に中黒（・）がある（固有名詞の内部なら許容されるため warning）
@@ -245,6 +246,27 @@ def check_length(path: str, lines: List[str], body_start: int, weight: str) -> L
     return findings
 
 
+def frontmatter_value(fm: Optional[List[str]], key: str) -> Optional[str]:
+    """インデントのない key: value の値を返す。書かれていなければ None。"""
+    for line in fm or []:
+        if line and not line[0].isspace() and line.split(":", 1)[0].strip() == key:
+            return line.split(":", 1)[1].split(" #", 1)[0].strip().strip("'\"")
+    return None
+
+
+def check_continues(path: str, fm: Optional[List[str]], repo_root: Path) -> List[Finding]:
+    """continues が指す前の回の記事が docs にあるかを確かめる。"""
+    prev = frontmatter_value(fm, "continues")
+    if not prev:
+        return []
+    docs = repo_root / DOC_PATH
+    if not any((docs / f"{prev}{ext}").exists() for ext in (".md", ".mdx")):
+        return [("error", path, 1, f"continues「{prev}」の記事が {DOC_PATH} にありません")]
+    if Path(path).stem == prev:
+        return [("error", path, 1, "continues が自分自身を指しています")]
+    return []
+
+
 def check_file(path: str, repo_root: Path) -> List[Finding]:
     text = (repo_root / path).read_text(encoding="utf-8")
     lines = text.split("\n")
@@ -252,7 +274,12 @@ def check_file(path: str, repo_root: Path) -> List[Finding]:
     weight = weight_of(fm)
     if weight not in LIMITS:
         weight = DEFAULT_WEIGHT  # 不正な値は check_frontmatter が error にする
-    return check_frontmatter(path, fm) + check_body(path, lines, body_start) + check_length(path, lines, body_start, weight)
+    return (
+        check_frontmatter(path, fm)
+        + check_continues(path, fm, repo_root)
+        + check_body(path, lines, body_start)
+        + check_length(path, lines, body_start, weight)
+    )
 
 
 def main() -> int:

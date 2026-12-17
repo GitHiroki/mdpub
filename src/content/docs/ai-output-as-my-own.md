@@ -1,6 +1,6 @@
 ---
 title: AIの出力を「自分のアウトプット」と言えるのはどこからか
-description: READYFOR のプロダクトエンジニア指針を題材に、Claude Code と作った記事やPRを「自分のもの」と言える線がどこにあるかを、自分の体験から検討した記録
+description: READYFORのプロダクトエンジニア指針を題材に、Claude Codeと作った記事やPRを「自分のもの」と言える線がどこにあるかを、自分の体験から検討した記録
 tags: [AI, Claude Code, プロダクトエンジニア, レビュー]
 timestamp: 2026-12-17
 weight: standard

@@ -4,10 +4,6 @@ description: konifar さんのスライド「提案のレベルを上げる」�
 tags: [キャリア, 提案, マネジメント]
 timestamp: 2026-12-16
 weight: standard
-sidebar:
-  badge:
-    text: 新規
-    variant: tip
 ---
 
 ## 一言でいうと

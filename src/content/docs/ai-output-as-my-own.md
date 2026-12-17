@@ -4,6 +4,10 @@ description: READYFOR のプロダクトエンジニア指針を題材に、Clau
 tags: [AI, Claude Code, プロダクトエンジニア, レビュー]
 timestamp: 2026-12-17
 weight: standard
+sidebar:
+  badge:
+    text: 新規
+    variant: tip
 ---
 
 ## 一言でいうと
@@ -60,7 +64,6 @@ Python から TypeScript に移行するとき、Python のモジュールで使
 そのうえで、気になるところを深掘りする。
 
 AIの出す文章は、いい意味で偏りがなくて、のっぺりしてる。
-どこも同じ重さで並んでるから、頭から読んでも引っかかりにくい。
 だから外堀から理解して、それから突っ込むようにしてる。
 
 ### 結論

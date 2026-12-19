@@ -54,7 +54,8 @@ PR には `Check docs`（機械チェックとビルド）が自動で走る。
 ### Step 4: レビューしてマージする
 
 `mdpub-review` スキルに従ってレビューし、基準を満たしていればマージする
-（`criteria.md` が `report-only` のときは、結果を報告してマージは人間に任せる）。
+（`criteria.md` が `report-only` のときは、結果を PR にコメントして報告で止め、マージは人間に任せる。
+「公開まで進めて」と依頼されていても、マージの許可ではない）。
 main にマージされると、GitHub Actions が自動で Starlight をデプロイする。
 
 ---

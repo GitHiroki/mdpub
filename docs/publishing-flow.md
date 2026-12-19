@@ -65,7 +65,7 @@ python3 .claude/skills/mdpub-review/scripts/check_docs.py path/to/a.md
 
 `criteria.md` の `mode` で切り替える。
 
-- **report-only**（初期値）：レビュー結果を PR にコメントして報告するだけ。推敲の差分も毎回人間に見せて合意を取る。マージは人間が行う
+- **report-only**（初期値）：レビュー結果を PR にコメントして報告するだけ。推敲の差分も毎回人間に見せて合意を取る。マージは人間が行う。「公開まで進めて」などの依頼があっても、Claude はマージしない
 - **auto-merge**：推敲の合意は待たず、レビュアーの判定に任せる。次の条件をすべて満たしたら Claude がマージする
   - 変更が `src/content/docs/` 配下だけ
   - CI が通っている

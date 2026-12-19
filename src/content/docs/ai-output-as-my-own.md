@@ -4,10 +4,6 @@ description: READYFORのプロダクトエンジニア指針を題材に、Claud
 tags: [AI, Claude Code, プロダクトエンジニア, レビュー]
 timestamp: 2026-12-17
 weight: standard
-sidebar:
-  badge:
-    text: 新規
-    variant: tip
 ---
 
 ## 一言でいうと

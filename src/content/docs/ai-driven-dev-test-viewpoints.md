@@ -4,10 +4,6 @@ description: デジタル庁の「AI駆動開発実践ガイドブック」の�
 tags: [AI, AI駆動開発, テスト]
 timestamp: 2026-12-19
 weight: standard
-sidebar:
-  badge:
-    text: 新規
-    variant: tip
 ---
 
 ## 一言でいうと

@@ -23,7 +23,7 @@ export default defineConfig({
             autoTheme: true,
         }),
         starlight({
-            title: 'mdpub',
+            title: 'mdpub', pagefind: false,
             // 「目次」「検索」など Starlight の UI を日本語にする（URL は変わらない）
             defaultLocale: 'root',
             locales: {

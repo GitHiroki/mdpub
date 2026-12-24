@@ -1,9 +1,9 @@
 name: Check docs
 
 on:
-  pull_request:
+  push:
     branches:
-      - main
+      - claude/e2e-scratch*
 
 jobs:
   check:
@@ -14,7 +14,7 @@ jobs:
           fetch-depth: 0
 
       - name: Mechanical checks
-        run: python3 .claude/skills/mdpub-review/scripts/check_docs.py --base origin/${{ github.base_ref }}
+        run: python3 .claude/skills/mdpub-review/scripts/check_docs.py --base origin/main
 
       - uses: actions/setup-node@v4
         with:
@@ -31,6 +31,9 @@ jobs:
 
       - name: E2E tests
         run: npm run test:e2e
+
+      - if: ${{ !cancelled() }}
+        run: find test-results -type f | xargs file
 
       # 画像の自動比較はしない。大きな更新のときに人が見比べる
       - name: Upload screenshots

@@ -215,3 +215,6 @@
     font-weight: 500;
     line-height: 1.6;
 }
+
+.sidebar-pane { display: none; }
+.expressive-code { min-width: 600px; }

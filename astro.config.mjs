@@ -20,7 +20,7 @@ export default defineConfig({
         // Starlight より前に置く必要がある
         mermaid({
             // Starlight の data-theme に追従してライト/ダークを切り替える
-            autoTheme: true,
+            autoTheme: false,
         }),
         starlight({
             title: 'mdpub',

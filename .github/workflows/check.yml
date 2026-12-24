@@ -25,3 +25,24 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install browser
+        run: npx playwright install --only-shell chromium
+
+      # 図とコードの日本語が □ にならないようにする。取れなくてもテストはできるので、失敗しても先へ進む
+      - name: Install Japanese font
+        run: sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic
+        timeout-minutes: 2
+        continue-on-error: true
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+      # 画像の自動比較はしない。大きな更新のときに人が見比べる
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: test-results/
+          if-no-files-found: ignore

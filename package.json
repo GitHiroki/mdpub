@@ -7,6 +7,7 @@
 		"start": "astro dev",
 		"build": "astro build",
 		"preview": "astro build && astro preview",
+		"test:e2e": "playwright test",
 		"astro": "astro",
 		"generate-types": "wrangler types",
 		"deploy": "astro build && wrangler deploy",
@@ -22,6 +23,7 @@
 		"sharp": "^0.34.5"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.1",
 		"wrangler": "^4.100.0"
 	},
 	"overrides": {

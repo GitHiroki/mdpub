@@ -3,8 +3,6 @@ title: OKF深掘り（圧縮版）
 description: OKFを「なぜ標準化したか」「流行るか」「どう使うか」の3論点に圧縮
 ---
 
-# OKF深掘り（圧縮版）
-
 OKF = YAMLフロントマター付きMarkdownのディレクトリ。新技術ゼロ。Google発、Knowledge Catalog連動。
 
 ## 論点と結論
